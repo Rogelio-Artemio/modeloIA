@@ -1,16 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modelo IA</title>
+    <title>Modelo IA - Reconocimiento de Imágenes</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <h1>MODELO IA</h1>
-    <div>Teachable Machine Image Model</div>
-<button type="button" onclick="init()">Start</button>
-<div id="webcam-container"></div>
-<div id="label-container"></div>
+    <div class="subtitle">Teachable Machine Image Model</div>
+    
+    <div class="container fade-in">
+        <button type="button" class="start-button" onclick="init()">Iniciar Cámara</button>
+        <button type="button" class="start-button" onclick="stopCamera()" style="background: linear-gradient(45deg, #e74c3c, #c0392b); margin-left: 10px;">Detener Cámara</button>
+        <div id="webcam-container"></div>
+        <div id="label-container"></div>
+    </div>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
 <script type="text/javascript">
@@ -21,6 +26,7 @@
     const URL_MODELO = "https://teachablemachine.withgoogle.com/models/ub3CukOQB/";
 
     let model, webcam, labelContainer, maxPredictions;
+    let animationId; // Para controlar el loop
 
     // Load the image model and setup the webcam
     async function init() {
@@ -39,7 +45,7 @@
         webcam = new tmImage.Webcam(200, 200, flip); // width, height, flip
         await webcam.setup(); // request access to the webcam
         await webcam.play();
-        window.requestAnimationFrame(loop);
+        animationId = window.requestAnimationFrame(loop);
 
         // append elements to the DOM
         document.getElementById("webcam-container").appendChild(webcam.canvas);
@@ -52,7 +58,19 @@
     async function loop() {
         webcam.update(); // update the webcam frame
         await predict();
-        window.requestAnimationFrame(loop);
+        animationId = window.requestAnimationFrame(loop);
+    }
+
+    // Función para detener la cámara
+    function stopCamera() {
+        if (webcam) {
+            webcam.stop();
+            if (animationId) {
+                window.cancelAnimationFrame(animationId);
+            }
+            document.getElementById("webcam-container").innerHTML = "";
+            document.getElementById("label-container").innerHTML = "";
+        }
     }
 
     // run the webcam image through the image model
